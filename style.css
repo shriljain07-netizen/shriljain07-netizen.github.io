@@ -143,3 +143,20 @@ h2::after{animation:none;background:var(--line)}
 dd span,dd span:hover{animation:none;box-shadow:none}
 .ico{background:none;border:1px solid var(--accent);stroke:var(--accent);stroke-width:1.4;box-shadow:none;width:60px;height:60px;padding:15px}
 .about article:hover .ico{rotate:none}
+
+/* Showpiece layer: delete from here down to go back to the calm look */
+:root{--accent:#4de8ff;--accent2:#b18cff}
+[data-theme=light]{--accent:#00647f;--accent2:#5b34c9}
+h1{width:fit-content;background:linear-gradient(100deg,var(--accent),var(--accent2),#ff7ac6,var(--accent));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.term{margin-top:2rem;max-width:640px;background:#050a14;color:#8ff7c4;border:1px solid var(--accent);border-radius:12px;box-shadow:0 0 45px -12px var(--accent);font:.85rem/1.8 Consolas,monospace;overflow:hidden}
+.term div{padding:.35rem 1rem;color:#9fadbd;border-bottom:1px solid #ffffff1f}
+.term pre{padding:.8rem 1rem;height:11.5em;white-space:pre-wrap;font:inherit;overflow:hidden}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.grid article,#experience article{border:1px solid transparent;background:radial-gradient(260px at var(--mx,-300px) var(--my,-300px),#4de8ff26,transparent) padding-box,linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--a),var(--line),var(--accent),var(--line),var(--accent2),var(--line)) border-box;animation:spin 6s linear infinite}
+@keyframes spin{to{--a:360deg}}
+.grid article:hover,#experience article:hover{box-shadow:0 0 34px -10px var(--accent)}
+.btn{box-shadow:0 0 22px -6px var(--accent)}
+.layer[aria-pressed=true]{transform:translateY(-8px) scale(1.04);box-shadow:0 0 45px -6px var(--c)}
+.pipe path{stroke:var(--accent);stroke-width:3;filter:drop-shadow(0 0 5px var(--accent));animation-duration:.45s}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--accent);pointer-events:none;z-index:20}
+@media(prefers-reduced-motion:reduce){h1,.grid article,#experience article{animation:none}}

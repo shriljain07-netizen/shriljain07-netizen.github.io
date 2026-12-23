@@ -105,3 +105,79 @@ show('bronze');
   resize();
   draw();
 })();
+
+
+// Showpiece effects
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+
+  // Animated pipeline terminal (illustration only)
+  const term = make('div', { className: 'term' });
+  term.setAttribute('aria-hidden', 'true');
+  const out = make('pre', {});
+  term.append(make('div', { textContent: '● ● ●  pipeline_demo.py' }), out);
+  document.querySelector('header').append(term);
+  const lines = ['$ run medallion_pipeline', '[bronze] ingesting raw files ...... ok',
+    '[silver] validating and deduplicating ok', '[gold]   building facts and dims .. ok',
+    '[ai]     refreshing RAG index ..... ok', '✔ data ready for analytics and AI'];
+  const all = lines.join('\n');
+  if (still) out.textContent = all;
+  else {
+    let i = 0;
+    (function type() {
+      out.textContent = all.slice(0, ++i) + '▍';
+      if (i < all.length) setTimeout(type, all[i - 1] === '\n' ? 450 : 28);
+      else setTimeout(() => { i = 0; type(); }, 4000);
+    })();
+  }
+
+  // Spotlight and 3D tilt on cards
+  document.querySelectorAll('article').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      card.style.setProperty('--mx', `${x}px`);
+      card.style.setProperty('--my', `${y}px`);
+      if (!still) card.style.transform = `perspective(800px) rotateY(${(x / r.width - .5) * 8}deg) rotateX(${(.5 - y / r.height) * 8}deg)`;
+    });
+    card.addEventListener('mouseleave', () => card.style.transform = '');
+  });
+  if (still) return;
+
+  // Name decodes on load and on hover
+  const name = document.querySelector('h1');
+  const real = name.textContent;
+  let timer;
+  function decode() {
+    clearInterval(timer);
+    let n = 0;
+    timer = setInterval(() => {
+      name.textContent = [...real].map((c, i) => i < n || c === ' ' ? c : '01<>/{}#'[Math.random() * 8 | 0]).join('');
+      if (n >= real.length) clearInterval(timer);
+      n += .5;
+    }, 40);
+  }
+  name.addEventListener('mouseenter', decode);
+  decode();
+
+  // Sections slide in
+  const io = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .1 });
+  document.querySelectorAll('section h2, section h3, article, dt, dd').forEach(el => {
+    el.classList.add('rv');
+    io.observe(el);
+  });
+
+  // Click bursts
+  addEventListener('click', e => {
+    if (!e.detail) return;
+    for (let i = 0; i < 12; i++) {
+      const s = document.body.appendChild(make('i', { className: 'spark' }));
+      s.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`;
+      const a = i / 12 * Math.PI * 2;
+      s.animate([{ opacity: 1 }, { translate: `${Math.cos(a) * 60}px ${Math.sin(a) * 60}px`, opacity: 0 }], 600).onfinish = () => s.remove();
+    }
+  });
+})();
