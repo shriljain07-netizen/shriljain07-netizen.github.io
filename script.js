@@ -87,7 +87,7 @@ show('bronze');
   }
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = ctx.strokeStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
+    ctx.fillStyle = ctx.strokeStyle = getComputedStyle(root).getPropertyValue('--net').trim();
     dots.forEach((d, i) => {
       if (!calm) { d.x += d.vx; d.y += d.vy; }
       if (d.x < 0 || d.x > canvas.width) d.vx *= -1;
@@ -104,51 +104,4 @@ show('bronze');
   toggle.addEventListener('click', () => { if (calm) draw(); });
   resize();
   draw();
-})();
-
-// Motion everywhere
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) (() => {
-  // Typing role
-  const role = document.querySelector('.role');
-  const text = [...role.childNodes].map(n => n.textContent.trim()).filter(Boolean).join('\n');
-  role.style.cssText = 'white-space:pre-line;min-height:3.4em';
-  let n = 0, dir = 1;
-  (function type() {
-    n += dir;
-    role.textContent = text.slice(0, n);
-    let wait = dir > 0 ? 55 : 20;
-    if (n >= text.length) { dir = -1; wait = 2500; }
-    else if (n <= 0) { dir = 1; wait = 400; }
-    setTimeout(type, wait);
-  })();
-
-  // Replay the detail text animation on each change
-  new MutationObserver(() => detail.classList.toggle('swap'))
-    .observe(detail, { childList: true });
-
-  // Reveal on scroll, replays each time
-  const io = new IntersectionObserver(list => list.forEach(e =>
-    e.target.classList.toggle('in', e.isIntersecting)), { threshold: .1 });
-  document.querySelectorAll('.stats li, section h2, section h3, article, dt, dd, #contact p')
-    .forEach((el, i) => {
-      el.classList.add('rv');
-      el.style.transitionDelay = `${(i % 4) * 90}ms`;
-      io.observe(el);
-    });
-
-  // 3D tilt on cards
-  document.querySelectorAll('article').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5;
-      const y = (e.clientY - r.top) / r.height - .5;
-      card.style.transitionDelay = '0ms';
-      card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
-    });
-    card.addEventListener('mouseleave', () => card.style.transform = '');
-  });
-
-  // Cursor glow
-  const glow = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'glow' }));
-  addEventListener('mousemove', e => glow.style.translate = `${e.clientX}px ${e.clientY}px`);
 })();
